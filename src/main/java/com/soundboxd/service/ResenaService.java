@@ -12,10 +12,10 @@ public interface ResenaService {
 
     Resena publicar(Usuario actor, int idResena);
 
-    /** Solo el autor de la reseña. */
+    /** Solo el autor, y no mientras esté REPORTADA u OCULTA. */
     void editar(Usuario actor, int idResena, int calificacion, String texto);
 
-    /** Solo el autor de la reseña. */
+    /** Solo el autor, y no mientras esté REPORTADA u OCULTA. */
     void eliminar(Usuario actor, int idResena);
 
     /** Solo reseñas PUBLICADAS. Disponible también para visitantes. */

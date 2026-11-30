@@ -21,6 +21,7 @@ public class ResenaDAOImpl implements ResenaDAO {
 
     private static final String ERROR_CONSULTA = "No se pudieron consultar las reseñas.";
     private static final String NO_EXISTE = "La reseña no existe.";
+    private static final String NO_MODIFICABLE = "La reseña no existe o está en moderación.";
 
     @Override
     public int insertar(Resena resena) {
@@ -153,14 +154,16 @@ public class ResenaDAOImpl implements ResenaDAO {
 
     @Override
     public void actualizarContenido(int idResena, int calificacion, String texto) {
-        String sql = "UPDATE RESENA SET calificacion = ?, texto = ? WHERE id_resena = ?";
+        String sql = "UPDATE RESENA SET calificacion = ?, texto = ? WHERE id_resena = ? AND estado IN (?, ?)";
         try (Connection c = ConexionBD.obtener();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, calificacion);
             ps.setString(2, texto);
             ps.setInt(3, idResena);
+            ps.setString(4, EstadoResena.BORRADOR.name());
+            ps.setString(5, EstadoResena.PUBLICADA.name());
             if (ps.executeUpdate() == 0) {
-                throw new ReglaNegocioException(NO_EXISTE);
+                throw new ReglaNegocioException(NO_MODIFICABLE);
             }
         } catch (SQLException e) {
             throw new ReglaNegocioException("No se pudo actualizar la reseña.", e);
@@ -186,12 +189,14 @@ public class ResenaDAOImpl implements ResenaDAO {
 
     @Override
     public void eliminar(int idResena) {
-        String sql = "DELETE FROM RESENA WHERE id_resena = ?";
+        String sql = "DELETE FROM RESENA WHERE id_resena = ? AND estado IN (?, ?)";
         try (Connection c = ConexionBD.obtener();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, idResena);
+            ps.setString(2, EstadoResena.BORRADOR.name());
+            ps.setString(3, EstadoResena.PUBLICADA.name());
             if (ps.executeUpdate() == 0) {
-                throw new ReglaNegocioException(NO_EXISTE);
+                throw new ReglaNegocioException(NO_MODIFICABLE);
             }
         } catch (SQLException e) {
             throw new ReglaNegocioException("No se pudo eliminar la reseña.", e);

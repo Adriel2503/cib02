@@ -18,14 +18,14 @@ Grupo 3 – Sección O. Docente: Ing. M.I.A. Homar Dávila Padilla.
 
 | Módulo | Contenido | Estado |
 |---|---|---|
-| M1 Cuentas | Registro, inicio de sesión y roles | En desarrollo |
+| M1 Cuentas | Registro, inicio de sesión y roles | Servicio listo |
 | M2 Catálogo | Búsqueda de álbumes, canciones y promedio | Servicio listo |
 | M3 Reseñas | Borrador, publicación, edición y calificación de 1 a 5 | Servicio listo |
 | M4 Listas | Listas de álbumes públicas o privadas | Servicio listo |
 | M5 Red social | Seguir usuarios y ver su actividad | Servicio listo |
 | M6 Moderación | Reportar, ocultar y restituir reseñas | En desarrollo |
 
-La interfaz tiene las pantallas de ingreso y catálogo, y todavía trabaja con datos de ejemplo en memoria.
+La interfaz ya tiene las 7 pantallas, pero todavía trabaja con datos de ejemplo en memoria.
 
 ## Tecnologías
 
@@ -40,7 +40,7 @@ La interfaz tiene las pantallas de ingreso y catálogo, y todavía trabaja con d
 
 ![Arquitectura del backend de Soundboxd por capas](docs/diagramas/Arquitectura_Backend.drawio.png)
 
-Cada capa depende solo de la inferior:
+La vista usa los servicios, los servicios usan los DAO y solo los DAO consultan la base:
 
 | Paquete (`com.soundboxd`) | Responsabilidad |
 |---|---|

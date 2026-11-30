@@ -21,6 +21,7 @@ public interface ListaService {
 
     List<Lista> listarMisListas(Usuario actor);
 
+    /** Solo listas públicas. Las pantallas con usuario deben usar obtenerLista(actor, idLista). */
     Lista obtenerLista(int idLista);
 
     /** Devuelve la lista solo si es pública o si el actor es su dueño. */

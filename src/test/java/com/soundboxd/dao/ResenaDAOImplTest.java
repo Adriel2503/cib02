@@ -57,16 +57,17 @@ class ResenaDAOImplTest extends PruebaConBase {
     }
 
     @Test
-    void editarElContenidoNoDeshaceLaModeracion() {
+    void unaResenaEnModeracionNoSeModificaNiEnLaBase() {
         int id = dao.insertar(resena(crearUsuario(Rol.USUARIO), crearAlbum(), 2, EstadoResena.PUBLICADA));
         dao.cambiarEstado(id, EstadoResena.OCULTA);
 
-        dao.actualizarContenido(id, 5, "Texto nuevo");
+        assertThrows(ReglaNegocioException.class, () -> dao.actualizarContenido(id, 5, "Texto nuevo"));
+        assertThrows(ReglaNegocioException.class, () -> dao.eliminar(id));
+        assertThrows(ReglaNegocioException.class, () -> dao.publicarBorrador(id, LocalDateTime.now()));
 
         Resena leida = dao.buscarPorId(id).orElseThrow();
         assertEquals(EstadoResena.OCULTA, leida.getEstado());
-        assertEquals("Texto nuevo", leida.getTexto());
-        assertThrows(ReglaNegocioException.class, () -> dao.publicarBorrador(id, LocalDateTime.now()));
+        assertEquals(2, leida.getCalificacion());
     }
 
     @Test

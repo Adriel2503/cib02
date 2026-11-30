@@ -23,6 +23,8 @@ import java.util.stream.Collectors;
 /** Reglas del módulo M4: listas. */
 public class ListaServiceImpl implements ListaService {
 
+    private static final String NO_EXISTE = "La lista no existe.";
+
     private final ListaDAO listas;
     private final AlbumDAO albumes;
     private final Transaccion transaccion;
@@ -114,15 +116,19 @@ public class ListaServiceImpl implements ListaService {
         return listas.listarPorUsuario(actor.getIdUsuario());
     }
 
+    /** Sin usuario solo hay acceso a listas públicas; una privada responde como si no existiera. */
     @Override
     public Lista obtenerLista(int idLista) {
-        return listas.buscarPorId(idLista)
-                .orElseThrow(() -> new ReglaNegocioException("La lista no existe."));
+        Lista lista = buscar(idLista);
+        if (!lista.isEsPublica()) {
+            throw new ReglaNegocioException(NO_EXISTE);
+        }
+        return lista;
     }
 
     @Override
     public Lista obtenerLista(Usuario actor, int idLista) {
-        Lista lista = obtenerLista(idLista);
+        Lista lista = buscar(idLista);
         if (!lista.isEsPublica()) {
             ControlAcceso.exigirPropietario(actor, lista.getIdUsuario());
         }
@@ -145,7 +151,13 @@ public class ListaServiceImpl implements ListaService {
     }
 
     private void exigirDueno(Usuario actor, int idLista) {
-        ControlAcceso.exigirPropietario(actor, obtenerLista(idLista).getIdUsuario());
+        ControlAcceso.exigirPropietario(actor, buscar(idLista).getIdUsuario());
+    }
+
+    /** Lee cualquier lista, sin mirar permisos: quien la llama debe comprobarlos. */
+    private Lista buscar(int idLista) {
+        return listas.buscarPorId(idLista)
+                .orElseThrow(() -> new ReglaNegocioException(NO_EXISTE));
     }
 
     private static void validar(String nombre, String descripcion) {

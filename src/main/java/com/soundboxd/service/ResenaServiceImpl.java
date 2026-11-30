@@ -78,14 +78,14 @@ public class ResenaServiceImpl implements ResenaService {
 
     @Override
     public void editar(Usuario actor, int idResena, int calificacion, String texto) {
-        propia(actor, idResena);
+        exigirNoModerada(propia(actor, idResena));
         validar(calificacion, texto);
         resenas.actualizarContenido(idResena, calificacion, texto);
     }
 
     @Override
     public void eliminar(Usuario actor, int idResena) {
-        propia(actor, idResena);
+        exigirNoModerada(propia(actor, idResena));
         resenas.eliminar(idResena);
     }
 
@@ -105,6 +105,13 @@ public class ResenaServiceImpl implements ResenaService {
                 .orElseThrow(() -> new ReglaNegocioException("La reseña no existe."));
         ControlAcceso.exigirPropietario(actor, r.getIdUsuario());
         return r;
+    }
+
+    /** Una reseña en moderación queda congelada hasta que el moderador la restituya. */
+    private static void exigirNoModerada(Resena r) {
+        if (r.getEstado() == EstadoResena.REPORTADA || r.getEstado() == EstadoResena.OCULTA) {
+            throw new ReglaNegocioException("No puedes editar ni eliminar una reseña en moderación.");
+        }
     }
 
     private static void validar(int calificacion, String texto) {

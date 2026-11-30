@@ -1,6 +1,6 @@
 # Backend de Soundboxd: estado, arquitectura y cómo continuar
 
-Responsable: Amado Frías. Actualizado el 25 de noviembre de 2026.
+Responsable: Amado Frías. Actualizado el 30 de noviembre de 2026.
 
 Documento para las personas del equipo y para quien retome el trabajo. Diagrama que lo acompaña: `docs/diagramas/Arquitectura_Backend.drawio` (página 1: capas; página 2: secuencia de crear una lista).
 
@@ -10,10 +10,10 @@ Documento para las personas del equipo y para quien retome el trabajo. Diagrama 
 |---|---|
 | Proyecto | Plataforma de escritorio para reseñar y listar música (curso CIB02, Grupo 3) |
 | Tecnología | Java 21, JavaFX, SQL Server, JDBC, Maven |
-| Backend de los módulos M2 a M5 | Escrito, compilado y probado: 51 pruebas, 0 fallos, 0 omitidas |
+| Backend de los módulos M2 a M5 | Escrito, compilado y probado: 86 pruebas del proyecto, 0 fallos, 0 omitidas (30 de noviembre) |
 | Dónde está | Rama `backend/dao-servicios` |
-| En `main` | Todavía no al 26 de noviembre: requiere pull request, 1 aprobación y merge |
-| Pantallas conectadas | No. `view/Servicios.java` todavía usa servicios falsos |
+| En `main` | Sí, desde el 26 de noviembre. Las dos reglas del 30 de noviembre requieren un pull request nuevo |
+| Pantallas | Las 7 hechas; `view/Servicios.java` todavía usa servicios falsos |
 | Entrega final | 10 de diciembre (congelamiento: 5 de diciembre) |
 
 ## 2. Reglas para quien continúe
@@ -46,9 +46,13 @@ Si no hay base o `db.properties`, las pruebas de base de datos **se omiten en si
 
 ```mermaid
 flowchart TD
-    V["view / controller"] --> SI["service: interfaces"]
+    C["controller"] --> V["view"]
+    V --> SI["service: interfaces"]
     SI -.implementa.-> SV["service: *ServiceImpl"]
     SV --> SEC["security: ControlAcceso"]
+    V --> AU["security: AuthService"]
+    AU --> DI
+    AU -->|view.Sesion| V
     SV --> DI["dao: interfaces"]
     DI -.implementa.-> DA["dao: *DAOImpl"]
     SV --> TX["util: Transaccion"]
@@ -63,8 +67,8 @@ flowchart TD
 | `util` | `ConexionBD`, `Transaccion`, `ReglaNegocioException`, `Validador` | `db.properties` | Amado y Bryan |
 | `dao` | 7 interfaces y sus `*Impl`; apoyo: `ErroresSql`, `PatronLike` | `model`, `util` | Amado |
 | `service` | Catálogo, reseñas, listas, social (interfaz e `Impl`) y `ModeracionService` | `dao`, `model`, `security`, `util` | Amado; moderación: Bryan |
-| `security` | `ControlAcceso`, `AuthService`, `PasswordHasher` | `model`, `util` | Bryan |
-| `view`, `controller` | Navegación, sesión, pantallas, servicios falsos | `service`, `security`, `model` | Johan |
+| `security` | `ControlAcceso`, `AuthService`, `PasswordHasher` | `model`, `util`, `dao`; `AuthService` usa además `view.Sesion` | Bryan |
+| `view`, `controller` | Navegación, sesión, tareas en segundo plano, formato, 7 controladores y servicios falsos (`view/falso`) | `controller`: `view`, `model`; `view`: `service`, `security`, `model`, `util` | Johan |
 
 | Capa | Hace | No hace |
 |---|---|---|
@@ -97,11 +101,12 @@ Patrones: DAO, Service Layer, inyección por constructor, Execute Around (`Trans
 | | `crearAlbum(actor, album)`, `actualizarAlbum(actor, album)`, `eliminarAlbum(actor, id)` | Moderador |
 | `ResenaService` | `listarPorAlbum(idAlbum)` | Libre |
 | | `guardarBorrador(actor, idAlbum, calificacion, texto)`, `listarMias(actor)` | Con sesión |
-| | `publicar(actor, id)`, `editar(actor, id, calificacion, texto)`, `eliminar(actor, id)` | Autor |
+| | `publicar(actor, id)` | Autor |
+| | `editar(actor, id, calificacion, texto)`, `eliminar(actor, id)` | Autor, si no está en moderación |
 | `ListaService` | `crearListaConAlbumes(actor, nombre, descripcion, esPublica, ids)`, `listarMisListas(actor)` | Con sesión |
 | | `agregarAlbum`, `quitarAlbum`, `reordenar`, `eliminarLista` | Dueño |
 | | `obtenerLista(actor, id)`, `listarAlbumes(actor, id)` (nuevos) | Pública, o dueño |
-| | `obtenerLista(id)` | Libre (ver pendientes) |
+| | `obtenerLista(id)` | Libre, solo listas públicas |
 | `SocialService` | `seguir`, `dejarDeSeguir`, `listarSeguidos`, `actividadReciente(actor, limite)`, `buscarUsuarios(actor, texto)` (nuevo) | Con sesión |
 
 Los métodos nuevos son `default` en la interfaz; los servicios falsos no los implementan y lanzan `UnsupportedOperationException`.
@@ -119,6 +124,8 @@ Los métodos nuevos son `default` en la interfaz; los servicios falsos no los im
 | La búsqueda cubre título, artista y género | `AlbumDAOImpl` |
 | Lista: nombre máximo 100, descripción máximo 500, sin álbumes repetidos | `ListaServiceImpl` |
 | Solo el dueño modifica su lista | `ListaServiceImpl` |
+| Una reseña `REPORTADA` u `OCULTA` no se edita ni se elimina; al restituirla vuelve a poder hacerse | `ResenaServiceImpl`, `ResenaDAOImpl` |
+| Sin usuario solo se obtienen listas públicas; una privada responde "La lista no existe." | `ListaServiceImpl` |
 | No seguirse a sí mismo ni dos veces | `SocialServiceImpl`, `CHECK`, clave primaria |
 | Una cuenta desactivada no aparece en búsquedas, seguidos ni feed, y no se puede seguir | `SocialServiceImpl`, `UsuarioDAOImpl`, `SeguimientoDAOImpl`, `ResenaDAOImpl` |
 | La baja es lógica: se conservan el seguimiento y las reseñas publicadas | `USUARIO.activo` |
@@ -141,11 +148,7 @@ Configuración: `ConexionBD` busca `db.properties` en la carpeta actual, luego j
 
 ## 8. Pruebas
 
-| Qué | Dónde | Cantidad |
-|---|---|---|
-| Un archivo por DAO, contra la base real | `src/test/java/com/soundboxd/dao/` | 19 |
-| Reglas de negocio y `rollback` | `src/test/java/com/soundboxd/service/` | 8 |
-| `Transaccion` y pruebas previas del equipo | resto de `src/test` | 24 |
+Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/com/soundboxd/dao/` y `service/`). `security` tiene las pruebas de Bryan y `view/falso` las de Johan. El 30 de noviembre pasaban las 86.
 
 `pruebas/PruebaConBase` crea los datos y los borra al terminar. No se ha probado la interfaz gráfica con los servicios reales.
 
@@ -155,8 +158,8 @@ Configuración: `ConexionBD` busca `db.properties` en la carpeta actual, luego j
 
 | Tarea | Fecha |
 |---|---|
-| `push`, pull request, aprobación y merge | Hasta el 27 nov |
-| Entregar paquetes y secuencia a David (sección 4 y diagrama) | 30 nov a 2 dic |
+| `push`, pull request y aprobación de las dos reglas | 30 nov |
+| Enviar paquetes y secuencia a David (sección 4 y diagrama) | 30 nov a 2 dic |
 | Correcciones de integración | 1 a 4 dic |
 | Entregar la versión final de este documento | 6 a 8 dic |
 
@@ -164,43 +167,36 @@ Configuración: `ConexionBD` busca `db.properties` en la carpeta actual, luego j
 
 Marcar la casilla cuando se resuelva.
 
-**Johan (pantallas y `pom.xml`)**
+**Johan (pantallas)**
 
-- [ ] En `view/Servicios.java` usar `CatalogoServiceImpl`, `ResenaServiceImpl`, `ListaServiceImpl` y `SocialServiceImpl`.
-- [ ] **Conectarlos junto con el `AuthService` real.** Los usuarios falsos tienen ids 1 a 3, que en la base son otras cuentas; además el `mod` falso actuaría como moderador sobre la base real.
-- [ ] Implementar en los servicios falsos `obtenerLista(actor, id)`, `listarAlbumes` y `buscarUsuarios`; hoy lanzan `UnsupportedOperationException`.
-- [ ] Usar `obtenerLista(actor, id)`, no la versión sin `actor`.
-- [ ] Ejecutar las consultas con `Task` para no congelar la interfaz.
-- [ ] Quitar el texto de cuentas de prueba del login.
-- [ ] Revisar los dos cambios en `pom.xml`: `db.properties` se excluye del `.jar` (`maven-shade-plugin` y `maven-jar-plugin`).
+- [ ] En `view/Servicios.java` usar los servicios reales y el `AuthService` real, los dos a la vez: los usuarios falsos tienen ids que en la base son otras cuentas. La moderación puede seguir en falso.
+- [ ] Deshabilitar Editar y Eliminar en reseñas `REPORTADA` u `OCULTA`.
+- [ ] Usar `obtenerLista(actor, id)` y `listarAlbumes(actor, id)`. El segundo ya existe: reemplaza al `albumesDeLista` temporal de `Servicios`.
+- [x] Las 7 pantallas.
 
 **Bryan (cuentas y moderación)**
 
-- [ ] `AuthService`: usar `Validador`, `PasswordHasher` y `UsuarioDAO`; rechazar cuentas desactivadas con el mensaje genérico; no pasar el hash a la vista.
-- [ ] `ModeracionService`: usar `ResenaDAO.buscarPorId`, `cambiarEstado` y `listarPorEstado`, con `ControlAcceso`.
+- [x] `AuthService` real, con rechazo de cuentas desactivadas.
+- [ ] `ModeracionService`, con la prueba de que no se edita una reseña reportada.
+- [ ] `AuthService.iniciarSesion` devuelve el usuario con `hashContrasena`; conviene vaciarlo antes de que llegue a la vista.
 
-**David (documento y README)**
+**David (documento)**
 
-- [ ] Avisarle que el README cambió y tiene los diagramas.
-- [ ] Recibe de Amado los paquetes y la secuencia (30 nov a 2 dic).
+- [ ] Recibe de Amado los paquetes y la secuencia.
 - [ ] La guía de preparación menciona `config.properties`, pero el proyecto usa `db.properties`.
 
-**Cualquier integrante**
+### Decisiones cerradas (30 de noviembre)
 
-- [ ] Aprobar el pull request del backend (quien lo abre no puede aprobarlo).
+1. Una reseña `REPORTADA` u `OCULTA` no se puede editar ni eliminar; si se restituye, vuelve a poder hacerse.
+2. `obtenerLista(id)` solo devuelve listas públicas; las pantallas usan `obtenerLista(actor, id)`.
 
-### Decisiones del grupo
-
-| Tema | Con quién | Hoy | Propuesta |
-|---|---|---|---|
-| `obtenerLista(id)` devuelve también listas privadas, incluso a un visitante | Johan y Bryan | Sin cambios | Que solo devuelva públicas |
-| El autor de una reseña `REPORTADA` u `OCULTA` puede editarla, o borrarla y escribir otra | Bryan | Permitido, igual que en los servicios falsos | Bloquearlo |
+No cambian la base de datos ni las firmas de los servicios.
 
 ### Menor, del backend
 
 Dos álbumes agregados a la vez a una lista podrían quedar en la misma posición. Muy improbable en una aplicación de escritorio.
 
-## 10. Historial de trabajo (25 nov)
+## 10. Historial de trabajo
 
 1. `Transaccion`, 6 DAO que faltaban y 4 servicios.
 2. `db.properties` externo y fuera del `.jar`.
@@ -208,5 +204,6 @@ Dos álbumes agregados a la vez a una lista podrían quedar en la misma posició
 4. Actualizar datos de una lista en `ListaDAO`.
 5. Correcciones: búsqueda por género y cuentas desactivadas.
 6. Revisión de código: correo de seguidos oculto, `.jar` sin clave, rollback, ids nulos, título del borrador y edición que no deshace la moderación.
+7. 30 de noviembre: reseñas en moderación congeladas y `obtenerLista(id)` limitada a listas públicas.
 
 Detalle: `git log origin/main..backend/dao-servicios`.

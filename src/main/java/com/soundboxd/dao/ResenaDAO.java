@@ -27,12 +27,13 @@ public interface ResenaDAO {
 
     void actualizar(Resena resena);
 
-    /** Cambia calificación y texto sin tocar el estado, para no deshacer una moderación simultánea. */
+    /** Cambia calificación y texto sin tocar el estado. Solo en BORRADOR o PUBLICADA. */
     void actualizarContenido(int idResena, int calificacion, String texto);
 
     /** Pasa a PUBLICADA solo si sigue en BORRADOR; si no, lanza ReglaNegocioException. */
     void publicarBorrador(int idResena, LocalDateTime fecha);
 
+    /** Solo en BORRADOR o PUBLICADA: una reseña en moderación no se borra. */
     void eliminar(int idResena);
 
     void cambiarEstado(int idResena, EstadoResena nuevoEstado);
