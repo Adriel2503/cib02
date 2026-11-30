@@ -46,9 +46,13 @@ Si no hay base o `db.properties`, las pruebas de base de datos **se omiten en si
 
 ```mermaid
 flowchart TD
-    V["view / controller"] --> SI["service: interfaces"]
+    C["controller"] --> V["view"]
+    V --> SI["service: interfaces"]
     SI -.implementa.-> SV["service: *ServiceImpl"]
     SV --> SEC["security: ControlAcceso"]
+    V --> AU["security: AuthService"]
+    AU --> DI
+    AU -->|view.Sesion| V
     SV --> DI["dao: interfaces"]
     DI -.implementa.-> DA["dao: *DAOImpl"]
     SV --> TX["util: Transaccion"]
@@ -64,7 +68,7 @@ flowchart TD
 | `dao` | 7 interfaces y sus `*Impl`; apoyo: `ErroresSql`, `PatronLike` | `model`, `util` | Amado |
 | `service` | Catálogo, reseñas, listas, social (interfaz e `Impl`) y `ModeracionService` | `dao`, `model`, `security`, `util` | Amado; moderación: Bryan |
 | `security` | `ControlAcceso`, `AuthService`, `PasswordHasher` | `model`, `util`, `dao`; `AuthService` usa además `view.Sesion` | Bryan |
-| `view`, `controller` | Navegación, sesión, tareas en segundo plano, formato, 7 controladores y servicios falsos (`view/falso`) | `service`, `security`, `model` | Johan |
+| `view`, `controller` | Navegación, sesión, tareas en segundo plano, formato, 7 controladores y servicios falsos (`view/falso`) | `controller`: `view`, `model`; `view`: `service`, `security`, `model`, `util` | Johan |
 
 | Capa | Hace | No hace |
 |---|---|---|
