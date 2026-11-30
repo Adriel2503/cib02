@@ -2,9 +2,13 @@ package com.soundboxd.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.soundboxd.dao.ResenaDAO;
+import com.soundboxd.dao.ResenaDAOImpl;
 import com.soundboxd.dao.UsuarioDAOImpl;
 import com.soundboxd.model.Album;
+import com.soundboxd.model.EstadoResena;
 import com.soundboxd.model.Lista;
 import com.soundboxd.model.Resena;
 import com.soundboxd.model.Rol;
@@ -47,6 +51,32 @@ class ReglasDeNegocioTest extends PruebaConBase {
     }
 
     @Test
+    void unaResenaReportadaUOcultaNoSeEditaNiSeEliminaHastaRestituirla() {
+        Usuario u = crearUsuario(Rol.USUARIO);
+        Album a = crearAlbum();
+        int id = resenas.guardarBorrador(u, a.getIdAlbum(), 4, "texto").getIdResena();
+        resenas.publicar(u, id);
+        ResenaDAO dao = new ResenaDAOImpl();
+
+        for (EstadoResena estado : List.of(EstadoResena.REPORTADA, EstadoResena.OCULTA)) {
+            dao.cambiarEstado(id, estado);
+            ReglaNegocioException alEditar = assertThrows(ReglaNegocioException.class,
+                    () -> resenas.editar(u, id, 1, "cambiado"));
+            ReglaNegocioException alEliminar = assertThrows(ReglaNegocioException.class,
+                    () -> resenas.eliminar(u, id));
+            assertEquals("No puedes editar ni eliminar una reseña en moderación.", alEditar.getMessage());
+            assertEquals(alEditar.getMessage(), alEliminar.getMessage());
+        }
+
+        // Restituida: vuelve a poder hacerse.
+        dao.cambiarEstado(id, EstadoResena.PUBLICADA);
+        resenas.editar(u, id, 5, "corregido");
+        assertEquals(5, dao.buscarPorId(id).orElseThrow().getCalificacion());
+        resenas.eliminar(u, id);
+        assertTrue(dao.buscarPorId(id).isEmpty());
+    }
+
+    @Test
     void unAlbumInexistenteNoDejaDatosParciales() throws SQLException {
         Usuario u = crearUsuario(Rol.USUARIO);
         Album a = crearAlbum();
@@ -77,6 +107,23 @@ class ReglasDeNegocioTest extends PruebaConBase {
 
         assertEquals(1, listas.listarAlbumes(dueno, privada.getIdLista()).size());
         assertThrows(ReglaNegocioException.class, () -> listas.listarAlbumes(otro, privada.getIdLista()));
+    }
+
+    @Test
+    void sinUsuarioSoloSeObtienenListasPublicas() {
+        Usuario dueno = crearUsuario(Rol.USUARIO);
+        Album a = crearAlbum();
+        int publica = listas.crearListaConAlbumes(dueno, "Pública", null, true, List.of(a.getIdAlbum())).getIdLista();
+        int privada = listas.crearListaConAlbumes(dueno, "Privada", null, false, List.of(a.getIdAlbum())).getIdLista();
+
+        assertEquals("Pública", listas.obtenerLista(publica).getNombre());
+        ReglaNegocioException e = assertThrows(ReglaNegocioException.class, () -> listas.obtenerLista(privada));
+        assertEquals("La lista no existe.", e.getMessage());
+
+        // El dueño la sigue viendo y puede modificarla.
+        assertEquals("Privada", listas.obtenerLista(dueno, privada).getNombre());
+        listas.quitarAlbum(dueno, privada, a.getIdAlbum());
+        assertTrue(listas.listarAlbumes(dueno, privada).isEmpty());
     }
 
     @Test
