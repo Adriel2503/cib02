@@ -203,8 +203,9 @@ public class ListasController {
             lstAlbumes.getItems().clear();
             return;
         }
+        Usuario actor = Sesion.getUsuario();
         Tareas.ejecutar(
-                () -> Servicios.albumesDeLista(lista.getIdLista()),
+                () -> Servicios.listas().listarAlbumes(actor, lista.getIdLista()),
                 albumes -> {
                     albumesLista = new ArrayList<>(albumes);
                     lstAlbumes.getItems().clear();

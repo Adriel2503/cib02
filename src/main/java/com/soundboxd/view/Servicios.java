@@ -1,38 +1,40 @@
 package com.soundboxd.view;
 
 import com.soundboxd.model.Album;
+import com.soundboxd.model.Usuario;
 import com.soundboxd.security.AuthService;
 import com.soundboxd.service.CatalogoService;
+import com.soundboxd.service.CatalogoServiceImpl;
 import com.soundboxd.service.ListaService;
+import com.soundboxd.service.ListaServiceImpl;
 import com.soundboxd.service.ModeracionService;
 import com.soundboxd.service.ResenaService;
+import com.soundboxd.service.ResenaServiceImpl;
 import com.soundboxd.service.SocialService;
-import com.soundboxd.view.falso.AuthServiceFalso;
-import com.soundboxd.view.falso.CatalogoServiceFalso;
-import com.soundboxd.view.falso.ListaServiceFalso;
+import com.soundboxd.service.SocialServiceImpl;
 import com.soundboxd.view.falso.ModeracionServiceFalso;
-import com.soundboxd.view.falso.ResenaServiceFalso;
-import com.soundboxd.view.falso.SocialServiceFalso;
 
 import java.util.List;
 
 /**
  * Único lugar donde se crean los servicios que usan los controladores.
  *
- * AHORA devuelven versiones con datos falsos (paquete view.falso).
- * Cuando Amado y Bryan publiquen las implementaciones reales, solo se cambia la línea
- * que crea cada servicio; ningún controlador se toca. Por ejemplo:
- *     private static final CatalogoService CATALOGO = new CatalogoServiceImpl();   // nombre que use Amado
- *     private static final AuthService AUTH = new AuthService();                   // cuando B2 esté implementado
+ * J4: los servicios de cuentas, catálogo, reseñas, listas y social ya son los REALES (contra SQL Server).
+ * Deben ser todos reales a la vez: los usuarios falsos tenían ids que en la base son otras cuentas.
+ *
+ * PENDIENTE-BRYAN: ModeracionService (B3) todavía no está implementado. Mientras tanto se usa el falso,
+ * que NO actúa sobre la base real. Cuando Bryan lo publique, reemplazar esa línea por
+ *     private static final ModeracionService MODERACION = new ModeracionService();
+ * y borrar la carpeta view/falso junto con su prueba (ServiciosFalsosTest).
  */
 public final class Servicios {
 
-    private static final AuthService AUTH = new AuthServiceFalso();
-    private static final CatalogoService CATALOGO = new CatalogoServiceFalso();
-    private static final ResenaService RESENAS = new ResenaServiceFalso();
-    private static final ListaServiceFalso LISTAS = new ListaServiceFalso();
-    private static final SocialService SOCIAL = new SocialServiceFalso();
-    private static final ModeracionService MODERACION = new ModeracionServiceFalso();
+    private static final AuthService AUTH = new AuthService();
+    private static final CatalogoService CATALOGO = new CatalogoServiceImpl();
+    private static final ResenaService RESENAS = new ResenaServiceImpl();
+    private static final ListaService LISTAS = new ListaServiceImpl();
+    private static final SocialService SOCIAL = new SocialServiceImpl();
+    private static final ModeracionService MODERACION = new ModeracionServiceFalso();   // PENDIENTE-BRYAN
 
     private Servicios() { }
 
@@ -43,13 +45,6 @@ public final class Servicios {
     public static ResenaService resenas() { return RESENAS; }
 
     public static ListaService listas() { return LISTAS; }
-
-    /**
-     * PENDIENTE-AMADO: ListaService no tiene un método para obtener los álbumes de una lista.
-     * Mientras tanto se usa el del servicio falso. Cuando Amado lo agregue a la interfaz,
-     * cambiar el cuerpo por {@code return LISTAS.listarAlbumes(idLista);} con el servicio real.
-     */
-    public static List<Album> albumesDeLista(int idLista) { return LISTAS.listarAlbumes(idLista); }
 
     public static SocialService social() { return SOCIAL; }
 
