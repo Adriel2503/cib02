@@ -61,7 +61,7 @@ public class AuthService {
         this.reloj = reloj;
     }
 
-    /** Valida los datos, rechaza duplicados y guarda la cuenta con hash BCrypt y rol USUARIO. */
+    /** Valida los datos, rechaza duplicados y guarda la cuenta con hash BCrypt y rol USUARIO. Devuelve la cuenta sin hash. */
     public Usuario registrar(String nombreUsuario, String correo, String clave) {
         if (!Validador.usuarioValido(nombreUsuario)) {
             throw new ReglaNegocioException("El usuario debe tener de 3 a 20 caracteres: letras, números o guion bajo.");
@@ -85,10 +85,10 @@ public class AuthService {
         nuevo.setFechaRegistro(LocalDateTime.now(reloj));
         nuevo.setActivo(true);
         nuevo.setIdUsuario(usuarioDAO.insertar(nuevo));
-        return nuevo;
+        return sinHash(nuevo);
     }
 
-    /** Devuelve el usuario si las credenciales son correctas; si no, un error siempre igual. */
+    /** Devuelve el usuario (sin hash) si las credenciales son correctas; si no, un error siempre igual. */
     public Usuario iniciarSesion(String nombreUsuario, String clave) {
         if (nombreUsuario == null || nombreUsuario.isBlank() || clave == null || clave.isEmpty()) {
             throw new ReglaNegocioException(ERROR_LOGIN);
@@ -105,12 +105,24 @@ public class AuthService {
             throw new ReglaNegocioException(ERROR_LOGIN);
         }
         intentos.remove(llave);
-        return u;
+        return sinHash(u);
     }
 
     /** Limpia la sesión de la aplicación (RF-04). */
     public void cerrarSesion() {
         Sesion.cerrar();
+    }
+
+    /** Copia de la cuenta sin el hash: a la pantalla y a la sesión nunca llega la contraseña, ni cifrada. */
+    private static Usuario sinHash(Usuario u) {
+        Usuario copia = new Usuario();
+        copia.setIdUsuario(u.getIdUsuario());
+        copia.setNombreUsuario(u.getNombreUsuario());
+        copia.setCorreo(u.getCorreo());
+        copia.setRol(u.getRol());
+        copia.setFechaRegistro(u.getFechaRegistro());
+        copia.setActivo(u.isActivo());
+        return copia;
     }
 
     private void exigirNoBloqueado(String llave) {
