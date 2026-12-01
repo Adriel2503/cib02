@@ -12,20 +12,13 @@ import com.soundboxd.service.ResenaService;
 import com.soundboxd.service.ResenaServiceImpl;
 import com.soundboxd.service.SocialService;
 import com.soundboxd.service.SocialServiceImpl;
-import com.soundboxd.view.falso.ModeracionServiceFalso;
+
 
 import java.util.List;
 
 /**
  * Único lugar donde se crean los servicios que usan los controladores.
- *
- * J4: los servicios de cuentas, catálogo, reseñas, listas y social ya son los REALES (contra SQL Server).
- * Deben ser todos reales a la vez: los usuarios falsos tenían ids que en la base son otras cuentas.
- *
- * PENDIENTE-BRYAN: ModeracionService (B3) todavía no está implementado. Mientras tanto se usa el falso,
- * que NO actúa sobre la base real. Cuando Bryan lo publique, reemplazar esa línea por
- *     private static final ModeracionService MODERACION = new ModeracionService();
- * y borrar la carpeta view/falso junto con su prueba (ServiciosFalsosTest).
+ * Todos son los servicios REALES (contra SQL Server), incluida la moderación (ModeracionService).
  */
 public final class Servicios {
 
@@ -34,7 +27,7 @@ public final class Servicios {
     private static final ResenaService RESENAS = new ResenaServiceImpl();
     private static final ListaService LISTAS = new ListaServiceImpl();
     private static final SocialService SOCIAL = new SocialServiceImpl();
-    private static final ModeracionService MODERACION = new ModeracionServiceFalso();   // PENDIENTE-BRYAN
+    private static final ModeracionService MODERACION = new ModeracionService();
 
     private Servicios() { }
 
