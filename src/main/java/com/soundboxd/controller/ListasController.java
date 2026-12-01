@@ -9,10 +9,12 @@ import com.soundboxd.view.Sesion;
 import com.soundboxd.view.Tareas;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 
@@ -42,15 +44,28 @@ public class ListasController {
     @FXML
     private Label lblNuevos;
     @FXML
+    private Button btnCrear;
+    @FXML
+    private Label lblDescripcion;
+    @FXML
     private Label lblMensaje;
 
     private List<Lista> listas = new ArrayList<>();       // misma posición que lstListas
     private List<Album> catalogo = new ArrayList<>();     // misma posición que cmbCatalogo
     private List<Album> albumesLista = new ArrayList<>(); // misma posición que lstAlbumes
     private final List<Album> nuevos = new ArrayList<>(); // álbumes de la lista que se va a crear, en orden
+    private int ultimaCarga;   // número de la última carga de álbumes pedida
 
     @FXML
     private void initialize() {
+        // Sin esta celda, JavaFX deja el desplegable en blanco al quitar la selección.
+        cmbNuevoAlbum.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? cmbNuevoAlbum.getPromptText() : item);
+            }
+        });
         pintarNuevos();
         if (!Sesion.haySesion()) {
             lblMensaje.setText("Debes iniciar sesión para ver tus listas.");
@@ -73,7 +88,7 @@ public class ListasController {
             return;
         }
         Album album = catalogo.get(pos);
-        if (nuevos.stream().anyMatch(a -> a.getIdAlbum() == album.getIdAlbum())) {
+        if (estaElegido(album)) {
             lblMensaje.setText("Ese álbum ya está elegido.");
             return;
         }
@@ -85,17 +100,26 @@ public class ListasController {
     @FXML
     private void onVaciarElegidos() {
         nuevos.clear();
+        cmbNuevoAlbum.getSelectionModel().clearSelection();
+        lblMensaje.setText("");
         pintarNuevos();
     }
 
     @FXML
     private void onCrear() {
         lblMensaje.setText("");
+        int pos = cmbNuevoAlbum.getSelectionModel().getSelectedIndex();
+        if (pos >= 0 && pos < catalogo.size() && !estaElegido(catalogo.get(pos))) {
+            lblMensaje.setText("Elegiste \"" + catalogo.get(pos).getTitulo()
+                    + "\" pero no lo incluiste: pulsa Incluir, o Vaciar para crear la lista sin álbumes.");
+            return;
+        }
         Usuario actor = Sesion.getUsuario();
         String nombre = txtNombre.getText().trim();
         String descripcion = txtDescripcion.getText().trim();
         boolean publica = chkPublica.isSelected();
         List<Integer> ids = nuevos.stream().map(Album::getIdAlbum).toList();
+        btnCrear.setDisable(true);   // un doble clic crearía dos listas iguales
         Tareas.ejecutarAccion(
                 // Un solo llamado: el servicio guarda la lista y sus álbumes en una transacción.
                 () -> Servicios.listas().crearListaConAlbumes(actor, nombre, descripcion, publica, ids),
@@ -105,9 +129,13 @@ public class ListasController {
                     nuevos.clear();
                     pintarNuevos();
                     lblMensaje.setText("Lista creada.");
+                    btnCrear.setDisable(false);
                     recargar(0);   // las listas llegan de la más nueva a la más antigua
                 },
-                lblMensaje::setText);
+                error -> {
+                    lblMensaje.setText(error);
+                    btnCrear.setDisable(false);
+                });
     }
 
     @FXML
@@ -244,15 +272,21 @@ public class ListasController {
     private void cargarAlbumes(int seleccionar) {
         int posLista = lstListas.getSelectionModel().getSelectedIndex();
         Lista lista = posLista >= 0 && posLista < listas.size() ? listas.get(posLista) : null;   // sin avisos
+        int carga = ++ultimaCarga;
+        // Se vacía ya: así Quitar, Subir y Bajar nunca actúan sobre las filas de la lista anterior.
+        albumesLista = new ArrayList<>();
+        lstAlbumes.getItems().clear();
+        pintarDescripcion(lista);
         if (lista == null) {
-            albumesLista = new ArrayList<>();
-            lstAlbumes.getItems().clear();
             return;
         }
         Usuario actor = Sesion.getUsuario();
         Tareas.ejecutar(
                 () -> Servicios.listas().listarAlbumes(actor, lista.getIdLista()),
                 albumes -> {
+                    if (carga != ultimaCarga) {
+                        return;   // respuesta atrasada: ya se pidió otra
+                    }
                     albumesLista = new ArrayList<>(albumes);
                     lstAlbumes.getItems().clear();
                     int n = 1;
@@ -264,6 +298,19 @@ public class ListasController {
                     }
                 },
                 lblMensaje::setText);
+    }
+
+    private void pintarDescripcion(Lista lista) {
+        if (lista == null) {
+            lblDescripcion.setText("");
+            return;
+        }
+        String descripcion = lista.getDescripcion();
+        lblDescripcion.setText(descripcion == null || descripcion.isBlank() ? "Sin descripción." : descripcion);
+    }
+
+    private boolean estaElegido(Album album) {
+        return nuevos.stream().anyMatch(a -> a.getIdAlbum() == album.getIdAlbum());
     }
 
     private void pintarNuevos() {

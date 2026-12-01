@@ -86,7 +86,7 @@ public class ModeracionController {
                     reportadas = new ArrayList<>(lista);
                     lstReportadas.getItems().clear();
                     for (Resena r : reportadas) {
-                        lstReportadas.getItems().add(Formato.resena(r));
+                        lstReportadas.getItems().add(r.getTituloAlbum() + " · " + Formato.resena(r));
                     }
                     if (reportadas.isEmpty()) {
                         lblMensaje.setText("No hay reseñas reportadas.");

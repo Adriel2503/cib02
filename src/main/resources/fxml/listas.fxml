@@ -28,7 +28,7 @@
                 <TextField fx:id="txtNombre" promptText="Nombre de la lista" prefWidth="220"/>
                 <TextField fx:id="txtDescripcion" promptText="Descripción (opcional)" HBox.hgrow="ALWAYS"/>
                 <CheckBox fx:id="chkPublica" text="Pública"/>
-                <Button text="Crear lista" onAction="#onCrear" styleClass="boton-primario"/>
+                <Button fx:id="btnCrear" text="Crear lista" onAction="#onCrear" styleClass="boton-primario"/>
             </HBox>
             <HBox spacing="8" alignment="CENTER_LEFT">
                 <ComboBox fx:id="cmbNuevoAlbum" promptText="Álbum para la lista nueva" prefWidth="300" minWidth="220"/>
@@ -37,13 +37,15 @@
                 <Label fx:id="lblNuevos" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             </HBox>
             <HBox spacing="16" VBox.vgrow="ALWAYS">
-                <VBox spacing="6" prefWidth="300">
+                <VBox spacing="6" prefWidth="300" minWidth="-Infinity">
                     <Label text="Mis listas" styleClass="seccion"/>
                     <ListView fx:id="lstListas" VBox.vgrow="ALWAYS"/>
                     <Button text="Eliminar lista" onAction="#onEliminar" styleClass="boton-secundario"/>
                 </VBox>
                 <VBox spacing="6" HBox.hgrow="ALWAYS">
                     <Label text="Álbumes de la lista (en orden)" styleClass="seccion"/>
+                    <!-- prefWidth 0: la descripción se ajusta al ancho de la columna en vez de ensancharla -->
+                    <Label fx:id="lblDescripcion" wrapText="true" prefWidth="0" maxWidth="Infinity" minHeight="-Infinity"/>
                     <ListView fx:id="lstAlbumes" VBox.vgrow="ALWAYS"/>
                     <HBox spacing="8">
                         <Button text="↑ Subir" onAction="#onSubir" styleClass="boton-secundario"/>
