@@ -19,7 +19,6 @@ import java.util.List;
 /**
  * Único lugar donde se crean los servicios que usan los controladores.
  * Todos son los servicios REALES (contra SQL Server), incluida la moderación (ModeracionService).
- * Los servicios falsos de view/falso quedan solo para sus pruebas (ServiciosFalsosTest).
  */
 public final class Servicios {
 
