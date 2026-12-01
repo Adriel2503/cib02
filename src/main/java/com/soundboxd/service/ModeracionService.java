@@ -8,6 +8,7 @@ import com.soundboxd.model.Usuario;
 import com.soundboxd.security.ControlAcceso;
 import com.soundboxd.util.ReglaNegocioException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -47,6 +48,17 @@ public class ModeracionService {
     public List<Resena> listarReportadas(Usuario actor) {
         ControlAcceso.exigirModerador(actor);
         return resenas.listarPorEstado(EstadoResena.REPORTADA);
+    }
+
+    /**
+     * Solo moderador: reseñas por revisar, es decir REPORTADA primero y luego OCULTA, para poder
+     * ocultar las reportadas y restituir las ocultas. Cada grupo va con las más recientes primero.
+     */
+    public List<Resena> listarParaRevision(Usuario actor) {
+        ControlAcceso.exigirModerador(actor);
+        List<Resena> lista = new ArrayList<>(resenas.listarPorEstado(EstadoResena.REPORTADA));
+        lista.addAll(resenas.listarPorEstado(EstadoResena.OCULTA));
+        return lista;
     }
 
     /** Solo moderador: PUBLICADA o REPORTADA -> OCULTA (sale del álbum y del promedio). */
