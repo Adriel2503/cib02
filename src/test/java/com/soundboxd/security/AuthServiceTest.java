@@ -116,9 +116,12 @@ class AuthServiceTest {
         assertEquals(Rol.USUARIO, u.getRol());
         assertTrue(u.isActivo());
         assertEquals("bryan@uni.pe", u.getCorreo());
-        assertNotEquals(CLAVE, u.getHashContrasena());
-        assertTrue(u.getHashContrasena().startsWith("$2a$12$"));
-        assertTrue(PasswordHasher.verificar(CLAVE, u.getHashContrasena()));
+        assertNull(u.getHashContrasena());                       // a la pantalla no llega el hash
+
+        String guardado = dao.buscarPorId(u.getIdUsuario()).orElseThrow().getHashContrasena();
+        assertNotEquals(CLAVE, guardado);                        // en la base solo hay hash
+        assertTrue(guardado.startsWith("$2a$12$"));
+        assertTrue(PasswordHasher.verificar(CLAVE, guardado));
     }
 
     @Test
@@ -162,6 +165,13 @@ class AuthServiceTest {
         Usuario creado = cuenta("ana", Rol.USUARIO, true);
         Usuario u = auth.iniciarSesion("ana", CLAVE);
         assertEquals(creado.getIdUsuario(), u.getIdUsuario());
+    }
+
+    @Test
+    void elUsuarioDeLaSesionNoLlevaElHashDeLaContrasena() {
+        cuenta("ana", Rol.USUARIO, true);
+        assertNull(auth.iniciarSesion("ana", CLAVE).getHashContrasena());
+        assertNotNull(auth.iniciarSesion("ana", CLAVE));         // la base conserva el hash: puede volver a entrar
     }
 
     @Test
