@@ -17,6 +17,7 @@
         <HBox alignment="CENTER_LEFT" spacing="12" styleClass="barra-superior">
             <Label text="Soundboxd" styleClass="titulo-barra"/>
             <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnMisResenas" text="Mis reseñas" onAction="#onMisResenas" styleClass="boton-secundario"/>
             <Button fx:id="btnMisListas" text="Mis listas" onAction="#onMisListas" styleClass="boton-secundario"/>
             <Button fx:id="btnPerfil" text="Perfil" onAction="#onPerfil" styleClass="boton-secundario"/>
             <Button fx:id="btnModeracion" text="Moderación" onAction="#onModeracion" styleClass="boton-secundario"/>

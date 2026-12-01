@@ -10,6 +10,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,14 @@ public class PerfilController {
     @FXML
     private Label lblNombre;
     @FXML
+    private TextField txtBuscarUsuario;
+    @FXML
+    private Button btnBuscarUsuario;
+    @FXML
+    private ListView<String> lstResultados;
+    @FXML
+    private Button btnSeguirUsuario;
+    @FXML
     private ListView<String> lstSeguidos;
     @FXML
     private Button btnDejar;
@@ -33,11 +42,15 @@ public class PerfilController {
     private Label lblMensaje;
 
     private List<Usuario> seguidos = new ArrayList<>();   // misma posición que lstSeguidos
+    private List<Usuario> resultados = new ArrayList<>(); // misma posición que lstResultados
 
     @FXML
     private void initialize() {
         if (!Sesion.haySesion()) {
             btnDejar.setDisable(true);
+            txtBuscarUsuario.setDisable(true);
+            btnBuscarUsuario.setDisable(true);
+            btnSeguirUsuario.setDisable(true);
             lblNombre.setText("Visitante");
             lblMensaje.setText("Debes iniciar sesión para ver tu perfil.");
             return;
@@ -49,6 +62,41 @@ public class PerfilController {
     @FXML
     private void onVolver() {
         Navegador.ir("catalogo");
+    }
+
+    @FXML
+    private void onBuscarUsuario() {
+        Usuario actor = Sesion.getUsuario();
+        String texto = txtBuscarUsuario.getText();
+        Tareas.ejecutar(
+                () -> Servicios.social().buscarUsuarios(actor, texto),
+                lista -> {
+                    resultados = new ArrayList<>(lista);
+                    lstResultados.getItems().clear();
+                    for (Usuario u : resultados) {
+                        lstResultados.getItems().add(u.getNombreUsuario());
+                    }
+                    lblMensaje.setText(resultados.isEmpty() ? "No se encontraron usuarios." : "");
+                },
+                lblMensaje::setText);
+    }
+
+    @FXML
+    private void onSeguirUsuario() {
+        int pos = lstResultados.getSelectionModel().getSelectedIndex();
+        if (pos < 0 || pos >= resultados.size()) {
+            lblMensaje.setText("Selecciona a quién quieres seguir.");
+            return;
+        }
+        Usuario actor = Sesion.getUsuario();
+        Usuario otro = resultados.get(pos);
+        Tareas.ejecutarAccion(
+                () -> Servicios.social().seguir(actor, otro.getIdUsuario()),
+                () -> {
+                    lblMensaje.setText("Ahora sigues a " + otro.getNombreUsuario() + ".");
+                    recargar();
+                },
+                lblMensaje::setText);
     }
 
     @FXML
@@ -87,7 +135,7 @@ public class PerfilController {
                         lstSeguidos.getItems().add(u.getNombreUsuario());
                     }
                     lstActividad.getItems().setAll(c.actividad());
-                    if (c.actividad().isEmpty()) {
+                    if (c.actividad().isEmpty() && lblMensaje.getText().isEmpty()) {
                         lblMensaje.setText("Aún no hay actividad de las personas que sigues.");
                     }
                 },

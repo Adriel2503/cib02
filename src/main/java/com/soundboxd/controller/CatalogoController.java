@@ -29,6 +29,8 @@ public class CatalogoController {
     @FXML
     private Button btnSesion;
     @FXML
+    private Button btnMisResenas;
+    @FXML
     private Button btnMisListas;
     @FXML
     private Button btnPerfil;
@@ -67,6 +69,7 @@ public class CatalogoController {
             lblUsuario.setText("Visitante");
             btnSesion.setText("Ingresar");
         }
+        mostrarSi(btnMisResenas, sesion);
         mostrarSi(btnMisListas, sesion);
         mostrarSi(btnPerfil, sesion);
         mostrarSi(btnModeracion, Sesion.esModerador());   // la validación real está en el servicio
@@ -87,6 +90,11 @@ public class CatalogoController {
         }
         int id = fila.album().getIdAlbum();
         Navegador.<DetalleController>ir("detalle", c -> c.mostrar(id));
+    }
+
+    @FXML
+    private void onMisResenas() {
+        Navegador.ir("misresenas");
     }
 
     @FXML
