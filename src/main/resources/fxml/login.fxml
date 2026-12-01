@@ -48,9 +48,5 @@
         </TabPane>
 
         <Button text="Entrar como visitante" onAction="#onVisitante" styleClass="boton-secundario"/>
-
-        <!-- QUITAR cuando se conecten los servicios reales (J4) -->
-        <Label text="Cuentas de prueba (datos falsos): ana / ana12345 · mod / mod12345 (moderador)"
-               styleClass="nota" wrapText="true"/>
     </VBox>
 </StackPane>
