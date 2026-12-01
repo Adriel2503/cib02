@@ -1,6 +1,6 @@
 # Backend de Soundboxd: estado, arquitectura y cómo continuar
 
-Responsable: Amado Frías. Actualizado el 30 de noviembre de 2026.
+Responsable: Amado Frías. Actualizado el 1 de diciembre de 2026.
 
 Documento para las personas del equipo y para quien retome el trabajo. Diagrama que lo acompaña: `docs/diagramas/Arquitectura_Backend.drawio` (página 1: capas; página 2: secuencia de crear una lista).
 
@@ -10,10 +10,9 @@ Documento para las personas del equipo y para quien retome el trabajo. Diagrama 
 |---|---|
 | Proyecto | Plataforma de escritorio para reseñar y listar música (curso CIB02, Grupo 3) |
 | Tecnología | Java 21, JavaFX, SQL Server, JDBC, Maven |
-| Backend de los módulos M2 a M5 | Escrito, compilado y probado: 86 pruebas del proyecto, 0 fallos, 0 omitidas (30 de noviembre) |
-| Dónde está | Rama `backend/dao-servicios` |
-| En `main` | Sí, desde el 26 de noviembre. Las dos reglas del 30 de noviembre requieren un pull request nuevo |
-| Pantallas | Las 7 hechas; `view/Servicios.java` todavía usa servicios falsos |
+| Backend de los módulos M2 a M6 | Escrito, compilado y probado: 88 pruebas del proyecto, 0 fallos, 0 omitidas (1 de diciembre) |
+| Dónde está | Rama `main` |
+| Pantallas | Las 8 hechas, con los servicios reales contra SQL Server |
 | Entrega final | 10 de diciembre (congelamiento: 5 de diciembre) |
 
 ## 2. Reglas para quien continúe
@@ -68,7 +67,7 @@ flowchart TD
 | `dao` | 7 interfaces y sus `*Impl`; apoyo: `ErroresSql`, `PatronLike` | `model`, `util` | Amado |
 | `service` | Catálogo, reseñas, listas, social (interfaz e `Impl`) y `ModeracionService` | `dao`, `model`, `security`, `util` | Amado; moderación: Bryan |
 | `security` | `ControlAcceso`, `AuthService`, `PasswordHasher` | `model`, `util`, `dao`; `AuthService` usa además `view.Sesion` | Bryan |
-| `view`, `controller` | Navegación, sesión, tareas en segundo plano, formato, 7 controladores y servicios falsos (`view/falso`) | `controller`: `view`, `model`; `view`: `service`, `security`, `model`, `util` | Johan |
+| `view`, `controller` | Navegación, sesión, tareas en segundo plano, formato y 8 controladores | `controller`: `view`, `model`; `view`: `service`, `security`, `model`, `util` | Johan |
 
 | Capa | Hace | No hace |
 |---|---|---|
@@ -109,7 +108,7 @@ Patrones: DAO, Service Layer, inyección por constructor, Execute Around (`Trans
 | | `obtenerLista(id)` | Libre, solo listas públicas |
 | `SocialService` | `seguir`, `dejarDeSeguir`, `listarSeguidos`, `actividadReciente(actor, limite)`, `buscarUsuarios(actor, texto)` (nuevo) | Con sesión |
 
-Los métodos nuevos son `default` en la interfaz; los servicios falsos no los implementan y lanzan `UnsupportedOperationException`.
+Los métodos nuevos son `default` en la interfaz: las implementaciones reales los sobrescriben y otra que no lo haga lanza `UnsupportedOperationException`.
 
 ## 6. Reglas de negocio
 
@@ -148,9 +147,9 @@ Configuración: `ConexionBD` busca `db.properties` en la carpeta actual, luego j
 
 ## 8. Pruebas
 
-Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/com/soundboxd/dao/` y `service/`). `security` tiene las pruebas de Bryan y `view/falso` las de Johan. El 30 de noviembre pasaban las 86.
+Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/com/soundboxd/dao/` y `service/`). `security` tiene las pruebas de Bryan. El 1 de diciembre pasaban las 88.
 
-`pruebas/PruebaConBase` crea los datos y los borra al terminar. No se ha probado la interfaz gráfica con los servicios reales.
+`pruebas/PruebaConBase` crea los datos y los borra al terminar. El 1 de diciembre se recorrieron con los servicios reales, en una pantalla virtual en Linux, Mis reseñas, Mis listas, moderación y Perfil. Falta repetirlo en Windows.
 
 ## 9. Pendientes
 
@@ -158,7 +157,6 @@ Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/c
 
 | Tarea | Fecha |
 |---|---|
-| `push`, pull request y aprobación de las dos reglas | 30 nov |
 | Enviar paquetes y secuencia a David (sección 4 y diagrama) | 30 nov a 2 dic |
 | Correcciones de integración | 1 a 4 dic |
 | Entregar la versión final de este documento | 6 a 8 dic |
@@ -169,16 +167,16 @@ Marcar la casilla cuando se resuelva.
 
 **Johan (pantallas)**
 
-- [ ] En `view/Servicios.java` usar los servicios reales y el `AuthService` real, los dos a la vez: los usuarios falsos tienen ids que en la base son otras cuentas. La moderación puede seguir en falso.
-- [ ] Deshabilitar Editar y Eliminar en reseñas `REPORTADA` u `OCULTA`.
-- [ ] Usar `obtenerLista(actor, id)` y `listarAlbumes(actor, id)`. El segundo ya existe: reemplaza al `albumesDeLista` temporal de `Servicios`.
-- [x] Las 7 pantallas.
+- [x] `view/Servicios.java` usa los servicios reales, incluida la moderación.
+- [x] Editar y Eliminar deshabilitados en reseñas `REPORTADA` u `OCULTA` (Mis reseñas).
+- [x] Las pantallas usan `listarAlbumes(actor, id)`.
+- [x] Las 8 pantallas.
 
 **Bryan (cuentas y moderación)**
 
 - [x] `AuthService` real, con rechazo de cuentas desactivadas.
-- [ ] `ModeracionService`, con la prueba de que no se edita una reseña reportada.
-- [ ] `AuthService.iniciarSesion` devuelve el usuario con `hashContrasena`; conviene vaciarlo antes de que llegue a la vista.
+- [x] `ModeracionService`, con la prueba de que no se edita una reseña reportada.
+- [x] `AuthService` entrega la cuenta sin el hash de la contraseña.
 
 **David (documento)**
 
@@ -206,4 +204,4 @@ Dos álbumes agregados a la vez a una lista podrían quedar en la misma posició
 6. Revisión de código: correo de seguidos oculto, `.jar` sin clave, rollback, ids nulos, título del borrador y edición que no deshace la moderación.
 7. 30 de noviembre: reseñas en moderación congeladas y `obtenerLista(id)` limitada a listas públicas.
 
-Detalle: `git log origin/main..backend/dao-servicios`.
+Detalle: `git log -- src/main/java/com/soundboxd/dao src/main/java/com/soundboxd/service`.

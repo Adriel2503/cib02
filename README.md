@@ -23,9 +23,9 @@ Grupo 3 – Sección O. Docente: Ing. M.I.A. Homar Dávila Padilla.
 | M3 Reseñas | Borrador, publicación, edición y calificación de 1 a 5 | Servicio listo |
 | M4 Listas | Listas de álbumes públicas o privadas | Servicio listo |
 | M5 Red social | Seguir usuarios y ver su actividad | Servicio listo |
-| M6 Moderación | Reportar, ocultar y restituir reseñas | En desarrollo |
+| M6 Moderación | Reportar, ocultar y restituir reseñas | Servicio listo |
 
-La interfaz ya tiene las 7 pantallas, pero todavía trabaja con datos de ejemplo en memoria.
+La interfaz tiene 8 pantallas y trabaja con los servicios reales contra SQL Server.
 
 ## Tecnologías
 
