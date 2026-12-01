@@ -30,6 +30,12 @@
                 <CheckBox fx:id="chkPublica" text="Pública"/>
                 <Button text="Crear lista" onAction="#onCrear" styleClass="boton-primario"/>
             </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <ComboBox fx:id="cmbNuevoAlbum" promptText="Álbum para la lista nueva" prefWidth="300" minWidth="220"/>
+                <Button text="Incluir" onAction="#onElegir" styleClass="boton-secundario" minWidth="-Infinity"/>
+                <Button text="Vaciar" onAction="#onVaciarElegidos" styleClass="boton-secundario" minWidth="-Infinity"/>
+                <Label fx:id="lblNuevos" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
             <HBox spacing="16" VBox.vgrow="ALWAYS">
                 <VBox spacing="6" prefWidth="300">
                     <Label text="Mis listas" styleClass="seccion"/>
