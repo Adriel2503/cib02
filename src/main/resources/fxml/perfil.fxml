@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -23,6 +24,15 @@
             </padding>
             <Label fx:id="lblNombre" styleClass="titulo-pantalla"/>
             <HBox spacing="16" VBox.vgrow="ALWAYS">
+                <VBox spacing="6" prefWidth="260">
+                    <Label text="Buscar usuarios" styleClass="seccion"/>
+                    <HBox spacing="6">
+                        <TextField fx:id="txtBuscarUsuario" promptText="Nombre de usuario" onAction="#onBuscarUsuario" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnBuscarUsuario" text="Buscar" onAction="#onBuscarUsuario" styleClass="boton-secundario"/>
+                    </HBox>
+                    <ListView fx:id="lstResultados" VBox.vgrow="ALWAYS"/>
+                    <Button fx:id="btnSeguirUsuario" text="Seguir" onAction="#onSeguirUsuario" styleClass="boton-primario"/>
+                </VBox>
                 <VBox spacing="6" prefWidth="280">
                     <Label text="Personas que sigo" styleClass="seccion"/>
                     <ListView fx:id="lstSeguidos" VBox.vgrow="ALWAYS"/>
