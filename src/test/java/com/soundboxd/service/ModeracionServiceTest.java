@@ -163,6 +163,32 @@ class ModeracionServiceTest {
         assertThrows(ReglaNegocioException.class, () -> moderacion.listarReportadas(null));
     }
 
+    @Test
+    void laRevisionIncluyeReportadasYOcultasPeroNoLasPublicadas() {
+        resena(1, 1, EstadoResena.PUBLICADA);
+        resena(2, 1, EstadoResena.REPORTADA);
+        resena(3, 1, EstadoResena.OCULTA);
+        List<Resena> lista = moderacion.listarParaRevision(moderador);
+        assertEquals(2, lista.size());
+        assertEquals(EstadoResena.REPORTADA, lista.get(0).getEstado());
+        assertEquals(EstadoResena.OCULTA, lista.get(1).getEstado());
+    }
+
+    @Test
+    void unaResenaOcultadaSigueEnRevisionYSePuedeRestituir() {
+        resena(1, 1, EstadoResena.REPORTADA);
+        moderacion.ocultar(moderador, 1);
+        assertEquals(1, moderacion.listarParaRevision(moderador).size());
+        moderacion.restituir(moderador, 1);
+        assertTrue(moderacion.listarParaRevision(moderador).isEmpty());
+    }
+
+    @Test
+    void unUsuarioNormalNoVeLaRevision() {
+        assertThrows(ReglaNegocioException.class, () -> moderacion.listarParaRevision(otro));
+        assertThrows(ReglaNegocioException.class, () -> moderacion.listarParaRevision(null));
+    }
+
     // ---------------- Ocultar (RF-22) ----------------
 
     @Test

@@ -15,7 +15,7 @@ import javafx.scene.control.ListView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Pantalla moderacion.fxml (M6): solo rol MODERADOR. Reseñas reportadas: ocultar o restituir. */
+/** Pantalla moderacion.fxml (M6): solo rol MODERADOR. Reseñas reportadas u ocultas: ocultar o restituir. */
 public class ModeracionController {
 
     @FXML
@@ -81,15 +81,15 @@ public class ModeracionController {
     private void recargar() {
         Usuario actor = Sesion.getUsuario();
         Tareas.ejecutar(
-                () -> Servicios.moderacion().listarReportadas(actor),
+                () -> Servicios.moderacion().listarParaRevision(actor),
                 lista -> {
                     reportadas = new ArrayList<>(lista);
                     lstReportadas.getItems().clear();
                     for (Resena r : reportadas) {
-                        lstReportadas.getItems().add(r.getTituloAlbum() + " · " + Formato.resena(r));
+                        lstReportadas.getItems().add("[" + r.getEstado() + "] " + r.getTituloAlbum() + " · " + Formato.resena(r));
                     }
                     if (reportadas.isEmpty()) {
-                        lblMensaje.setText("No hay reseñas reportadas.");
+                        lblMensaje.setText("No hay reseñas reportadas ni ocultas.");
                     }
                 },
                 lblMensaje::setText);
@@ -98,7 +98,7 @@ public class ModeracionController {
     private Resena seleccionada() {
         int pos = lstReportadas.getSelectionModel().getSelectedIndex();
         if (pos < 0 || pos >= reportadas.size()) {
-            lblMensaje.setText("Selecciona una reseña reportada.");
+            lblMensaje.setText("Selecciona una reseña de la lista.");
             return null;
         }
         return reportadas.get(pos);

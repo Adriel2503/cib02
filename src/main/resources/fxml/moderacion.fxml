@@ -21,11 +21,11 @@
             <padding>
                 <Insets top="16" right="20" bottom="8" left="20"/>
             </padding>
-            <Label text="Reseñas reportadas" styleClass="seccion"/>
+            <Label text="Reseñas reportadas u ocultas" styleClass="seccion"/>
             <ListView fx:id="lstReportadas" VBox.vgrow="ALWAYS"/>
             <HBox spacing="8">
                 <Button fx:id="btnOcultar" text="Ocultar reseña" onAction="#onOcultar" styleClass="boton-primario"/>
-                <Button fx:id="btnRestituir" text="Restituir (descartar reporte)" onAction="#onRestituir" styleClass="boton-secundario"/>
+                <Button fx:id="btnRestituir" text="Restituir" onAction="#onRestituir" styleClass="boton-secundario"/>
             </HBox>
         </VBox>
     </center>
