@@ -147,9 +147,9 @@ Configuración: `ConexionBD` busca `db.properties` en la carpeta actual, luego j
 
 ## 8. Pruebas
 
-Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/com/soundboxd/dao/` y `service/`). `security` tiene las pruebas de Bryan. El 1 de diciembre pasaban las 88.
+Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/com/soundboxd/dao/` y `service/`). `security` tiene las pruebas de Bryan. El 1 de diciembre pasaban las 91, con SQL Server real y sin pruebas omitidas.
 
-`pruebas/PruebaConBase` crea los datos y los borra al terminar. El 1 de diciembre se recorrieron con los servicios reales, en una pantalla virtual en Linux, Mis reseñas, Mis listas, moderación y Perfil. Falta repetirlo en Windows.
+`pruebas/PruebaConBase` crea los datos y los borra al terminar. El 1 de diciembre se recorrieron con los servicios reales, en una pantalla virtual en Linux, Mis reseñas, Mis listas, moderación y Perfil. En Windows se hizo un recorrido manual con moderador1 y con una cuenta nueva: catálogo, detalle, reseñas, listas y moderación.
 
 ## 9. Pendientes
 
@@ -157,7 +157,6 @@ Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/c
 
 | Tarea | Fecha |
 |---|---|
-| Enviar paquetes y secuencia a David (sección 4 y diagrama) | 30 nov a 2 dic |
 | Correcciones de integración | 1 a 4 dic |
 | Entregar la versión final de este documento | 6 a 8 dic |
 
@@ -180,7 +179,6 @@ Marcar la casilla cuando se resuelva.
 
 **David (documento)**
 
-- [ ] Recibe de Amado los paquetes y la secuencia.
 - [ ] La guía de preparación menciona `config.properties`, pero el proyecto usa `db.properties`.
 
 ### Decisiones cerradas (30 de noviembre)
@@ -203,5 +201,6 @@ Dos álbumes agregados a la vez a una lista podrían quedar en la misma posició
 5. Correcciones: búsqueda por género y cuentas desactivadas.
 6. Revisión de código: correo de seguidos oculto, `.jar` sin clave, rollback, ids nulos, título del borrador y edición que no deshace la moderación.
 7. 30 de noviembre: reseñas en moderación congeladas y `obtenerLista(id)` limitada a listas públicas.
+8. 1 de diciembre: `ModeracionService.listarParaRevision` lista las reseñas reportadas y las ocultas, para poder restituir una reseña oculta desde el panel.
 
 Detalle: `git log -- src/main/java/com/soundboxd/dao src/main/java/com/soundboxd/service`.
