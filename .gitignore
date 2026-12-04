@@ -15,6 +15,9 @@ hs_err_pid*
 
 # Backup de base de datos (pesa mucho; se referencia con enlace en /db-backup)
 *.bak
+!db-backup/*.bak
+*.lck
+docs/Soundboxd.vpp.bak_*
 
 # Credenciales y configuración local
 .env

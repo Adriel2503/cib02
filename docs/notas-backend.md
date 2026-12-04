@@ -1,6 +1,6 @@
 # Backend de Soundboxd: estado, arquitectura y cómo continuar
 
-Responsable: Amado Frías. Actualizado el 1 de diciembre de 2026.
+Responsable: Frias Rojas, Ariel Amado. Versión final del 4 de diciembre de 2026.
 
 Documento para las personas del equipo y para quien retome el trabajo. Diagrama que lo acompaña: `docs/diagramas/Arquitectura_Backend.drawio` (página 1: capas; página 2: secuencia de crear una lista).
 
@@ -10,10 +10,10 @@ Documento para las personas del equipo y para quien retome el trabajo. Diagrama 
 |---|---|
 | Proyecto | Plataforma de escritorio para reseñar y listar música (curso CIB02, Grupo 3) |
 | Tecnología | Java 21, JavaFX, SQL Server, JDBC, Maven |
-| Backend de los módulos M2 a M6 | Escrito, compilado y probado: 88 pruebas del proyecto, 0 fallos, 0 omitidas (1 de diciembre) |
-| Dónde está | Rama `main` |
+| Backend de los módulos M2 a M6 | Escrito, compilado y probado: 91 pruebas del proyecto, 0 fallos, 0 errores, 0 omitidas |
+| Dónde está | Rama `main`, congelada en la etiqueta `v1.0-congelado` (commit `f8195ea`) |
 | Pantallas | Las 8 hechas, con los servicios reales contra SQL Server |
-| Entrega final | 10 de diciembre (congelamiento: 5 de diciembre) |
+| Entrega final | 10 de diciembre de 2026 |
 
 ## 2. Reglas para quien continúe
 
@@ -62,12 +62,12 @@ flowchart TD
 
 | Paquete | Contenido | Depende de | Responsable |
 |---|---|---|---|
-| `model` | `Usuario`, `Artista`, `Album`, `Cancion`, `Resena`, `Lista`, `ListaAlbum`, `Seguimiento`, `Rol`, `EstadoResena` | nada | Amado |
-| `util` | `ConexionBD`, `Transaccion`, `ReglaNegocioException`, `Validador` | `db.properties` | Amado y Bryan |
-| `dao` | 7 interfaces y sus `*Impl`; apoyo: `ErroresSql`, `PatronLike` | `model`, `util` | Amado |
-| `service` | Catálogo, reseñas, listas, social (interfaz e `Impl`) y `ModeracionService` | `dao`, `model`, `security`, `util` | Amado; moderación: Bryan |
-| `security` | `ControlAcceso`, `AuthService`, `PasswordHasher` | `model`, `util`, `dao`; `AuthService` usa además `view.Sesion` | Bryan |
-| `view`, `controller` | Navegación, sesión, tareas en segundo plano, formato y 8 controladores | `controller`: `view`, `model`; `view`: `service`, `security`, `model`, `util` | Johan |
+| `model` | `Usuario`, `Artista`, `Album`, `Cancion`, `Resena`, `Lista`, `ListaAlbum`, `Seguimiento`, `Rol`, `EstadoResena` | nada | Frias Rojas, Ariel Amado |
+| `util` | `ConexionBD`, `Transaccion`, `ReglaNegocioException`, `Validador` | `db.properties` | Frias Rojas, Ariel Amado; Tapia Taype, Bryan Michael |
+| `dao` | 7 interfaces y sus `*Impl`; apoyo: `ErroresSql`, `PatronLike` | `model`, `util` | Frias Rojas, Ariel Amado |
+| `service` | Catálogo, reseñas, listas, social (interfaz e `Impl`) y `ModeracionService` | `dao`, `model`, `security`, `util` | Frias Rojas, Ariel Amado; moderación: Tapia Taype, Bryan Michael |
+| `security` | `ControlAcceso`, `AuthService`, `PasswordHasher` | `model`, `util`, `dao`; `AuthService` usa además `view.Sesion` | Tapia Taype, Bryan Michael |
+| `view`, `controller` | Navegación, sesión, tareas en segundo plano, formato y 8 controladores | `controller`: `view`, `model`; `view`: `service`, `security`, `model`, `util` | Oscco Silva, Johan Benjamin |
 
 | Capa | Hace | No hace |
 |---|---|---|
@@ -147,39 +147,37 @@ Configuración: `ConexionBD` busca `db.properties` en la carpeta actual, luego j
 
 ## 8. Pruebas
 
-Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/com/soundboxd/dao/` y `service/`). `security` tiene las pruebas de Bryan. El 1 de diciembre pasaban las 91, con SQL Server real y sin pruebas omitidas.
+Los DAO y las reglas de negocio se prueban contra la base real (`src/test/java/com/soundboxd/dao/` y `service/`). `security` tiene sus propias pruebas (cuentas y control de acceso). Sobre la versión congelada pasan las 91, con SQL Server real y sin pruebas omitidas. El `.jar` generado con `mvn clean package` se instaló y ejecutó en un equipo limpio el 3 de diciembre, siguiendo la guía desde cero y sin observaciones.
 
 `pruebas/PruebaConBase` crea los datos y los borra al terminar. El 1 de diciembre se recorrieron con los servicios reales, en una pantalla virtual en Linux, Mis reseñas, Mis listas, moderación y Perfil. En Windows se hizo un recorrido manual con moderador1 y con una cuenta nueva: catálogo, detalle, reseñas, listas y moderación.
 
-## 9. Pendientes
+## 9. Estado final
 
-### Backend (Amado)
+### Backend (Frias Rojas, Ariel Amado)
 
-| Tarea | Fecha |
+| Tarea | Estado |
 |---|---|
-| Correcciones de integración | 1 a 4 dic |
-| Entregar la versión final de este documento | 6 a 8 dic |
+| Correcciones de integración | Hecho (1 al 3 de diciembre) |
+| Entregar la versión final de este documento | Hecho (4 de diciembre) |
 
-### Pendientes que dependen de otras personas
+### Cierre de los pendientes de otras personas
 
-Marcar la casilla cuando se resuelva.
-
-**Johan (pantallas)**
+**Oscco Silva, Johan Benjamin (pantallas)**
 
 - [x] `view/Servicios.java` usa los servicios reales, incluida la moderación.
 - [x] Editar y Eliminar deshabilitados en reseñas `REPORTADA` u `OCULTA` (Mis reseñas).
 - [x] Las pantallas usan `listarAlbumes(actor, id)`.
 - [x] Las 8 pantallas.
 
-**Bryan (cuentas y moderación)**
+**Tapia Taype, Bryan Michael (cuentas y moderación)**
 
 - [x] `AuthService` real, con rechazo de cuentas desactivadas.
 - [x] `ModeracionService`, con la prueba de que no se edita una reseña reportada.
 - [x] `AuthService` entrega la cuenta sin el hash de la contraseña.
 
-**David (documento)**
+**Quispe Quiroz, David Orlando (documento)**
 
-- [ ] La guía de preparación menciona `config.properties`, pero el proyecto usa `db.properties`.
+- [x] El README y la guía de instalación usan `db.properties` (no `config.properties`).
 
 ### Decisiones cerradas (30 de noviembre)
 
@@ -202,5 +200,6 @@ Dos álbumes agregados a la vez a una lista podrían quedar en la misma posició
 6. Revisión de código: correo de seguidos oculto, `.jar` sin clave, rollback, ids nulos, título del borrador y edición que no deshace la moderación.
 7. 30 de noviembre: reseñas en moderación congeladas y `obtenerLista(id)` limitada a listas públicas.
 8. 1 de diciembre: `ModeracionService.listarParaRevision` lista las reseñas reportadas y las ocultas, para poder restituir una reseña oculta desde el panel.
+9. 2 y 3 de diciembre: pull requests #21 y #22 (textos de la pantalla de moderación y pruebas nuevas de reportadas y ocultas) y congelamiento del código en la etiqueta `v1.0-congelado`.
 
 Detalle: `git log -- src/main/java/com/soundboxd/dao src/main/java/com/soundboxd/service`.
