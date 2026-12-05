@@ -1,0 +1,47 @@
+RESPALDO DE LA BASE DE DATOS - SOUNDBOXD
+Proyecto final CIB02 Ingenieria de Software - Grupo 3, Seccion O - FIEE UNI
+
+Archivo de respaldo (nombre exacto): SoundboxdDB.bak
+Ubicacion: en esta misma carpeta (db-backup/SoundboxdDB.bak). Pesa unos 5 MB, por lo que esta incluido en el repositorio y no hace falta descargarlo de otro medio.
+Si el archivo no aparece en tu copia del repositorio, bajalo de la pagina del repositorio en GitHub, en la carpeta db-backup.
+
+Base de datos: SoundboxdDB (Microsoft SQL Server)
+Generado con: BACKUP DATABASE SoundboxdDB TO DISK = N'SoundboxdDB.bak' WITH INIT, FORMAT, CHECKSUM
+Verificado con: RESTORE VERIFYONLY (valido) y una restauracion de prueba con los mismos conteos de filas.
+
+Huella SHA-256 del archivo:
+6349E2CA5A2081B80E2F39EC6FF90E91B1CFD02FF4A3D27DEF3AE382A3691BDB
+Para comprobarla en PowerShell:
+    Get-FileHash .\SoundboxdDB.bak -Algorithm SHA256
+
+Contenido de la base: 8 tablas con sus restricciones e indices, vistas, y datos de ejemplo
+(10 artistas, 25 albumes, unas 100 canciones, 5 usuarios, 15 resenas, 4 listas y 6 seguimientos).
+
+COMO RESTAURARLO EN OTRO EQUIPO (SSMS, con un usuario administrador)
+
+1. Copia SoundboxdDB.bak a una carpeta del equipo, por ejemplo C:\temp.
+
+2. Consulta los nombres logicos de los archivos:
+       RESTORE FILELISTONLY FROM DISK = N'C:\temp\SoundboxdDB.bak';
+
+3. Restaura la base, cambiando la carpeta de datos por la de tu instancia:
+       RESTORE DATABASE SoundboxdDB
+       FROM DISK = N'C:\temp\SoundboxdDB.bak'
+       WITH MOVE N'SoundboxdDB'     TO N'<carpeta de datos>\SoundboxdDB.mdf',
+            MOVE N'SoundboxdDB_log' TO N'<carpeta de datos>\SoundboxdDB_log.ldf',
+            REPLACE;
+
+4. Los inicios de sesion (logins) no viajan en el respaldo. Crea el de la aplicacion con una clave
+   propia y vinculalo al usuario que ya existe dentro de la base:
+       USE master;
+       CREATE LOGIN soundboxd_app WITH PASSWORD = N'<tu clave>', DEFAULT_DATABASE = SoundboxdDB,
+             CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
+       USE SoundboxdDB;
+       ALTER USER soundboxd_app WITH LOGIN = soundboxd_app;
+
+5. Copia src/main/resources/db.properties.example como db.properties y escribe la misma clave.
+   Ejecuta la aplicacion (mvn javafx:run o java -jar target/Soundboxd.jar).
+
+NOTA: no subas al repositorio ningun archivo con la clave real (db.properties esta ignorado por Git).
+Si prefieres crear la base desde cero en lugar de restaurarla, ejecuta en orden los scripts de
+db-scripts: 00, 01, 02 y 03 (ver README.md, seccion "Como ejecutarlo").
