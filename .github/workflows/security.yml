@@ -1,0 +1,52 @@
+name: Security Scan (Strix)
+
+# 2 formas de dispararlo:
+#  - workflow_dispatch: boton "Run workflow" -> escaneo COMPLETO del repo (ideal para el demo)
+#  - pull_request: en cada PR -> escaneo solo de lo que cambio (gate pre-merge)
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write   # para subir el SARIF a la pestaña Security
+
+jobs:
+  strix-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # necesario para resolver el diff en PRs
+
+      - name: Instalar Strix
+        run: curl -sSL https://strix.ai/install | bash
+
+      - name: Escaneo de seguridad (Strix)
+        env:
+          STRIX_LLM: ${{ secrets.STRIX_LLM }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          set -e
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            # PR: solo archivos cambiados (rapido/barato)
+            strix -n -t ./ --scan-mode quick \
+              --scope-mode diff --diff-base "origin/${{ github.base_ref }}" \
+              --max-budget 10
+          else
+            # Manual: escaneo completo del repo (para el demo)
+            strix -n -t ./ --scan-mode quick --max-budget 15
+          fi
+
+      - name: Subir SARIF a la pestaña Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: strix_runs
+
+      - name: Guardar reportes como artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-reportes
+          path: strix_runs/
